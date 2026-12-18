@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#54323F" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Meadow Pony" />
+  <meta name="description" content="A cozy iPhone Tamagotchi horse companion with interactive grooming, treats, bond flair, pasture upgrades, and local backup & restore." />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Meadow Pony — Cozy Horse Companion</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="device-backdrop">
+    <div id="app" class="app-shell" data-sky="twilight">
+
+      <!-- TOP HUD -->
+      <header class="top-hud" role="banner">
+        <div class="hud-identity">
+          <span id="hud-horse-name" class="horse-name-badge">Clover</span>
+          <button id="hud-bond-pill" class="bond-pill" type="button" aria-label="View Bond Progress and Flair">
+            <span class="heart-icon" aria-hidden="true">♥</span>
+            <span id="hud-bond-lv">Lv 1</span>
+          </button>
+          <span id="hud-streak-pill" class="streak-pill hidden" title="Daily Care Streak">
+            <span aria-hidden="true">★</span> <span id="hud-streak-count">2d</span>
+          </span>
+        </div>
+        <div class="hud-actions">
+          <button id="btn-sound" class="hud-icon-btn" type="button" aria-label="Toggle Sound" title="Sound On/Off">
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+              <line x1="23" y1="9" x2="17" y2="15"/>
+              <line x1="17" y1="9" x2="23" y2="15"/>
+            </svg>
+          </button>
+          <button id="btn-customize" class="hud-icon-btn" type="button" aria-label="Flair and Customize" title="Flair & Customize">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/>
+              <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/>
+            </svg>
+          </button>
+          <button id="btn-backup" class="hud-icon-btn" type="button" aria-label="Save and Backup" title="Save & Backup">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span id="backup-dot" class="status-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- HERO PASTURE STAGE -->
+      <main id="pasture-stage" class="pasture-stage">
+        <svg id="scene-svg" viewBox="0 0 390 560" preserveAspectRatio="xMidYMax meet" style="overflow: visible;" role="img" aria-label="Your horse relaxing in the cozy pasture">
+          <defs>
+            <linearGradient id="sky-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop id="sky-grad-top" offset="0%" stop-color="#442634"/>
+              <stop id="sky-grad-bot" offset="100%" stop-color="#653C4B"/>
+            </linearGradient>
+            <linearGradient id="back-hill-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop id="back-hill-top" offset="0%" stop-color="#347050"/>
+              <stop id="back-hill-bot" offset="100%" stop-color="#24533A"/>
+            </linearGradient>
+            <linearGradient id="front-hill-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop id="front-hill-top" offset="0%" stop-color="#2B6345"/>
+              <stop id="front-hill-mid" offset="48%" stop-color="#214C35"/>
+              <stop id="front-hill-bot" offset="100%" stop-color="#173927"/>
+            </linearGradient>
+            <linearGradient id="aurora-grad-1" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#8DE2C5" stop-opacity="0"/>
+              <stop offset="35%" stop-color="#8DE2C5" stop-opacity="0.34"/>
+              <stop offset="68%" stop-color="#F29DB4" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#B99CF0" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="aurora-grad-2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#F6C87E" stop-opacity="0"/>
+              <stop offset="45%" stop-color="#90D6D4" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#F29DB4" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="lantern-glow-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#FFD485" stop-opacity="0.72"/>
+              <stop offset="55%" stop-color="#F2A45E" stop-opacity="0.25"/>
+              <stop offset="100%" stop-color="#F2A45E" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="halo-glow-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#F8C2CE" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#F8C2CE" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="torso-clip">
+              <path d="M132 212 C132 182 162 178 214 180 C236 177 262 175 282 184 C295 191 298 209 294 226 C291 241 282 246 270 248 C236 254 186 254 154 247 C137 241 132 226 132 212 Z"/>
+            </clipPath>
+            <clipPath id="head-clip">
+              <path d="M238 118 C240 94 276 90 298 112 C313 127 324 146 321 163 C318 180 295 189 270 183 C251 178 237 151 238 118 Z"/>
+            </clipPath>
+          </defs>
+
+          <!-- 1. SKY LAYER -->
+          <g id="sky-layer">
+            <rect id="sky-rect" x="-220" y="-340" width="830" height="1060" fill="url(#sky-grad)"/>
+
+            <!-- Aurora Borealis (Lv 10 Pasture Flair) -->
+            <g id="aurora-layer" class="flair-item hidden" opacity="0.9">
+              <path d="M-80 112 Q70 52 195 104 T470 84 L470 138 Q300 158 185 138 T-80 154 Z" fill="url(#aurora-grad-1)" class="anim-aurora"/>
+              <path d="M-80 78 Q120 124 250 74 T470 108 L470 138 Q320 114 210 128 T-80 112 Z" fill="url(#aurora-grad-2)" class="anim-aurora-slow"/>
+            </g>
+
+            <!-- Soft Twinkling Stars -->
+            <g id="sky-stars" opacity="0.35">
+              <circle cx="38" cy="54" r="1.5" fill="#FAF3E3" class="star-twinkle"/>
+              <circle cx="148" cy="48" r="1.8" fill="#F5E2AE" class="star-twinkle d2"/>
+              <circle cx="204" cy="84" r="1.3" fill="#FAF3E3" class="star-twinkle d3"/>
+              <circle cx="256" cy="42" r="1.9" fill="#FAF3E3" class="star-twinkle d1"/>
+              <circle cx="316" cy="68" r="1.6" fill="#F5E2AE" class="star-twinkle d2"/>
+              <circle cx="356" cy="44" r="2.1" fill="#FAF3E3" class="star-twinkle"/>
+              <circle cx="368" cy="118" r="1.4" fill="#F5E2AE" class="star-twinkle d3"/>
+              <circle cx="174" cy="138" r="1.3" fill="#FAF3E3" class="star-twinkle d1"/>
+              <circle cx="328" cy="158" r="1.5" fill="#FAF3E3" class="star-twinkle d2"/>
+              <circle cx="52" cy="198" r="1.3" fill="#F5E2AE" class="star-twinkle d1"/>
+              <path d="M286 92 L288 98 L294 100 L288 102 L286 108 L284 102 L278 100 L284 98 Z" fill="#F5E2AE" class="star-twinkle d1"/>
+            </g>
+
+            <!-- Shooting Star (Lv 8 Pasture Flair) -->
+            <g id="shooting-star-layer" class="flair-item hidden">
+              <g id="shooting-star-mover" class="shooting-star-group">
+                <line x1="0" y1="0" x2="-42" y2="-16" stroke="#FAF3E3" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/>
+                <circle cx="0" cy="0" r="2.8" fill="#FFF7DE"/>
+              </g>
+            </g>
+
+            <!-- Interactive On-Demand Wish Shooting Stars -->
+            <g id="wish-star-fx" pointer-events="none"></g>
+
+            <!-- Daytime Clouds -->
+            <g id="clouds-layer" opacity="0">
+              <g fill="#FFF7EE" opacity="0.82" class="cloud-drift-1">
+                <ellipse cx="164" cy="108" rx="26" ry="12"/>
+                <ellipse cx="182" cy="102" rx="18" ry="13"/>
+                <ellipse cx="148" cy="108" rx="16" ry="10"/>
+              </g>
+              <g fill="#FFF7EE" opacity="0.72" class="cloud-drift-2">
+                <ellipse cx="318" cy="134" rx="28" ry="12"/>
+                <ellipse cx="336" cy="128" rx="17" ry="12"/>
+                <ellipse cx="300" cy="135" rx="15" ry="9"/>
+              </g>
+            </g>
+
+            <!-- Harvest Moon / Sun -->
+            <g id="celestial-group" class="celestial-interactive">
+              <circle id="celestial-glow-outer" cx="74" cy="116" r="64" fill="#EF9660" opacity="0.06"/>
+              <circle id="celestial-glow" cx="74" cy="116" r="49" fill="#EF9660" opacity="0.14"/>
+              <circle id="celestial-body" cx="74" cy="116" r="37" fill="#EF9660"/>
+              <path d="M51 94 A34 34 0 0 1 99 95 A31 31 0 0 0 51 94 Z" fill="#FFF5DF" opacity="0.22"/>
+            </g>
+          </g>
+
+          <!-- WORLD GROUND & 2.5D PARALLAX DIORAMA -->
+          <g id="meadow-world" transform="translate(-16, 180)">
+            <!-- 2A. DISTANT ATMOSPHERIC RIDGE -->
+            <g id="far-ridge-layer">
+              <path id="far-ridge-path" d="M-240 206 Q-55 156 110 186 Q240 208 380 170 Q510 144 660 198 L660 560 L-240 560 Z" fill="#3D4F4B" opacity="0.58"/>
+            </g>
+
+            <!-- 2B. BACK HILL & DISTANT BARN -->
+            <g id="back-hill-layer">
+              <g id="pasture-barn" class="flair-item hidden" transform="translate(306, 152)">
+                <ellipse cx="33" cy="56" rx="34" ry="5" fill="#173827" opacity="0.38"/>
+                <rect x="6" y="20" width="54" height="36" fill="#A6483B"/>
+                <rect x="44" y="20" width="16" height="36" fill="#823429" opacity="0.45"/>
+                <polygon points="0,22 14,5 33,0 52,5 66,22" fill="#8B372C"/>
+                <polyline points="2,22 15,6 33,2 51,6 64,22" fill="none" stroke="#F5E2AE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <rect x="23" y="32" width="20" height="24" rx="2" fill="#6D2820"/>
+                <rect x="24" y="33" width="18" height="22" fill="none" stroke="#F5E2AE" stroke-width="1.6"/>
+                <line x1="24" y1="33" x2="42" y2="55" stroke="#F5E2AE" stroke-width="1.5"/>
+                <line x1="42" y1="33" x2="24" y2="55" stroke="#F5E2AE" stroke-width="1.5"/>
+                <rect x="28" y="13" width="10" height="10" rx="1.5" fill="#F8CA76"/>
+              </g>
+
+              <path id="back-hill-path" d="M-240 212 Q-50 182 100 202 Q205 215 310 198 Q460 176 660 208 L660 560 L-240 560 Z" fill="url(#back-hill-grad)"/>
+            </g>
+
+            <!-- 3. DIMENSIONAL FENCE & LANTERN -->
+            <g id="fence-layer">
+              <g id="fence-scroll-group">
+                <!-- Soft Ground Post Shadows -->
+                <ellipse cx="-145" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <ellipse cx="-53" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <ellipse cx="39" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <ellipse cx="131" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <ellipse cx="223" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <ellipse cx="315" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <ellipse cx="407" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <ellipse cx="499" cy="259" rx="10" ry="3.2" fill="#173827" opacity="0.34"/>
+                <!-- Rails + Moonlit Top Edge -->
+                <rect class="fence-piece" x="-260" y="224" width="900" height="6.5" fill="#8C99B3"/>
+                <rect x="-260" y="224" width="900" height="1.6" fill="#FFF2DC" opacity="0.24"/>
+                <rect class="fence-piece" x="-260" y="242" width="900" height="6.5" fill="#8C99B3"/>
+                <rect x="-260" y="242" width="900" height="1.6" fill="#FFF2DC" opacity="0.2"/>
+                <!-- Evenly Spaced 92px Posts for Smooth Looping -->
+                <g transform="translate(-242, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(-150, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(-58, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(34, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(126, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(218, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(310, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(402, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(494, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+                <g transform="translate(586, 0)"><rect class="fence-piece" x="0" y="208" width="10" height="52" rx="5" fill="#8C99B3"/><rect x="6.2" y="210" width="3.6" height="48" rx="1.8" fill="#1A2236" opacity="0.16"/></g>
+              </g>
+
+              <g id="pasture-lantern" class="flair-item hidden" transform="translate(320, 206)">
+                <circle cx="15" cy="23" r="24" fill="url(#lantern-glow-grad)" class="lantern-pulse"/>
+                <path d="M-5 8 L11 8 Q15 8 15 12" fill="none" stroke="#534752" stroke-width="2.6" stroke-linecap="round"/>
+                <path d="M10 14 L20 14 L18 11 L12 11 Z" fill="#4A3D49"/>
+                <rect x="10" y="14" width="10" height="14" rx="2.5" fill="#FFE29A"/>
+                <ellipse cx="15" cy="21" rx="2.6" ry="4" fill="#FFF7D9"/>
+                <rect x="9" y="27" width="12" height="3" rx="1.5" fill="#4A3D49"/>
+              </g>
+            </g>
+
+            <!-- 4. MID MEADOW & WILDFLOWERS -->
+            <g id="front-hill-layer">
+              <path id="front-hill-path" d="M-240 264 Q210 236 660 264 L660 560 L-240 560 Z" fill="url(#front-hill-grad)"/>
+              <!-- Subtle Meadow Slope Contours -->
+              <path d="M-200 282 Q120 268 460 288" fill="none" stroke="#A6E3B9" stroke-width="1.5" opacity="0.1"/>
+              <path d="M-160 318 Q210 296 580 318" fill="none" stroke="#0E261A" stroke-width="18" opacity="0.12"/>
+              <!-- Mid-Meadow Grass Tufts -->
+              <g fill="#2F6A4A" opacity="0.65">
+                <path d="M84 274 Q82 266 79 264 Q85 268 87 274 Q90 266 93 265 Q90 270 90 274 Z"/>
+                <path d="M332 276 Q330 268 327 266 Q333 270 335 276 Q338 268 341 267 Q338 272 338 276 Z"/>
+                <path d="M210 266 Q208 260 206 258 Q211 261 213 266 Q216 260 218 259 Q216 263 216 266 Z"/>
+              </g>
+
+              <g id="pasture-wildflowers" class="flair-item hidden">
+                <g transform="translate(64, 294)">
+                  <circle cx="0" cy="-4" r="3" fill="#FAF3E3"/>
+                  <circle cx="4" cy="0" r="3" fill="#FAF3E3"/>
+                  <circle cx="0" cy="4" r="3" fill="#FAF3E3"/>
+                  <circle cx="-4" cy="0" r="3" fill="#FAF3E3"/>
+                  <circle cx="0" cy="0" r="2.4" fill="#F6C85F"/>
+                </g>
+                <g transform="translate(86, 314) scale(0.9)">
+                  <circle cx="0" cy="-3.5" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="3.5" cy="0" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="0" cy="3.5" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="-3.5" cy="0" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="0" cy="0" r="2.2" fill="#FFF2B2"/>
+                </g>
+                <circle cx="110" cy="280" r="2.8" fill="#F6C85F"/>
+                <circle cx="52" cy="322" r="2.5" fill="#FAF3E3"/>
+                <g transform="translate(348, 292)">
+                  <circle cx="0" cy="-4" r="3" fill="#FAF3E3"/>
+                  <circle cx="4" cy="0" r="3" fill="#FAF3E3"/>
+                  <circle cx="0" cy="4" r="3" fill="#FAF3E3"/>
+                  <circle cx="-4" cy="0" r="3" fill="#FAF3E3"/>
+                  <circle cx="0" cy="0" r="2.4" fill="#F6C85F"/>
+                </g>
+                <g transform="translate(370, 314) scale(0.9)">
+                  <circle cx="0" cy="-3.5" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="3.5" cy="0" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="0" cy="3.5" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="-3.5" cy="0" r="2.8" fill="#F7B8C6"/>
+                  <circle cx="0" cy="0" r="2.2" fill="#FFF2B2"/>
+                </g>
+                <circle cx="322" cy="308" r="2.6" fill="#F6C85F"/>
+                <circle cx="298" cy="282" r="2.3" fill="#FAF3E3"/>
+              </g>
+            </g>
+
+            <!-- PASTURE EFFECTS (Hoof Dust & Call-to-Me Grass Ripples) -->
+            <g id="pasture-effects-layer" pointer-events="none"></g>
+
+            <!-- 5. HERO HORSE STAGE (2.5D Positioned + Articulated 4-Leg Walk Rig) -->
+            <g id="horse-stage-group" class="horse-interactive" role="button" tabindex="0" aria-label="Pet or interact with your horse">
+              <!-- Ground Shadows -->
+              <g id="horse-shadow-group">
+                <ellipse id="horse-shadow" cx="212" cy="295" rx="84" ry="11.5" fill="#132D1E" opacity="0.62"/>
+                <ellipse id="horse-shadow-core" cx="212" cy="295" rx="64" ry="6.5" fill="#0F2619" opacity="0.34"/>
+              </g>
+
+              <g id="horse-flip-rig">
+                <g id="horse-trot-rig">
+                  <g id="horse-body-bob">
+                    <!-- TAIL -->
+                    <g id="horse-tail-walk-wrap">
+                      <g id="horse-tail" class="horse-tail-pivot">
+                        <path class="mane-fill" d="M138 197 C106 196 96 244 104 274 C114 277 128 273 135 256 C141 240 144 218 138 197 Z" fill="#F5E2AE"/>
+                        <path d="M138 202 C126 226 122 252 108 274 C118 275 129 270 135 256 C141 240 143 220 138 202 Z" fill="#4E2B14" opacity="0.08"/>
+                        <path class="mane-shade-stroke" d="M130 210 C114 224 111 248 115 266" fill="none" stroke="#DFC484" stroke-width="3.2" stroke-linecap="round"/>
+                        <!-- Lv 8 Tail Silk Bow -->
+                        <g id="flair-tail-bow" class="flair-item hidden" transform="translate(132, 200) rotate(-14)">
+                          <path d="M0 0 L-10 -6 Q-13 0 -10 6 Z" fill="#EA7B8E"/>
+                          <path d="M0 0 L10 -6 Q13 0 10 6 Z" fill="#EA7B8E"/>
+                          <path d="M-1 2 L-7 12" stroke="#D46074" stroke-width="2.6" stroke-linecap="round"/>
+                          <path d="M1 2 L7 12" stroke="#D46074" stroke-width="2.6" stroke-linecap="round"/>
+                          <circle cx="0" cy="0" r="3.4" fill="#F6C87E"/>
+                        </g>
+                      </g>
+                    </g>
+
+                    <!-- FAR LEGS (Independent Articulated Pivots) -->
+                    <g id="horse-far-legs">
+                      <!-- Far Hind Leg (pivot 189, 232) -->
+                      <g id="leg-far-hind">
+                        <path class="coat-shadow-fill" d="M178 232 C178 221 201 221 201 232 L199 278 L177 278 Z" fill="#8F4E1E"/>
+                        <path id="far-hind-sock" class="sock-fill" d="M177.5 256 Q188.5 252 200 256 L199 278 L177 278 Z" fill="#EAE2D2"/>
+                        <path class="hoof-far-fill" d="M175 276 L201 276 L204 286 Q188 288 172 286 Z" fill="#35241D"/>
+                      </g>
+                      <!-- Far Front Leg (pivot 271, 232) -->
+                      <g id="leg-far-front">
+                        <path class="coat-shadow-fill" d="M260 232 C260 221 283 221 283 232 L282 278 L260 278 Z" fill="#8F4E1E"/>
+                        <path id="far-front-sock" class="sock-fill" d="M260 256 Q271 252 282.5 256 L282 278 L260 278 Z" fill="#EAE2D2"/>
+                        <path class="hoof-far-fill" d="M258 276 L284 276 L287 286 Q271 288 255 286 Z" fill="#35241D"/>
+                      </g>
+                    </g>
+
+                    <!-- BODY & NEAR ARTICULATED LEGS -->
+                    <g id="horse-body-group" class="horse-breathe">
+                      <!-- Torso Barrel (cleanly overlaps all 4 leg sockets) -->
+                      <g id="horse-torso-group">
+                        <path class="coat-fill" d="M132 212 C132 182 162 178 214 180 C236 177 262 175 282 184 C295 191 298 209 294 226 C291 241 282 246 270 248 C236 254 186 254 154 247 C137 241 132 226 132 212 Z" fill="#BA6D32"/>
+
+                        <g clip-path="url(#torso-clip)">
+                          <!-- Coat Markings (Pinto / Dapple) -->
+                          <g id="coat-markings">
+                            <g id="marking-pinto" class="hidden" fill="#FAF3E3" opacity="0.96">
+                              <path d="M132 184 C150 180 166 196 164 218 C162 238 142 244 130 226 Z"/>
+                              <path d="M238 202 C258 198 288 206 294 224 C294 238 276 250 256 244 C242 240 232 216 238 202 Z"/>
+                            </g>
+                            <g id="marking-dapple" class="hidden" fill="#FAF3E3" opacity="0.24">
+                              <circle cx="158" cy="212" r="9"/>
+                              <circle cx="174" cy="224" r="7"/>
+                              <circle cx="180" cy="202" r="8"/>
+                              <circle cx="242" cy="216" r="8"/>
+                              <circle cx="258" cy="228" r="6.5"/>
+                              <circle cx="268" cy="208" r="7.5"/>
+                            </g>
+                          </g>
+
+                          <!-- Stylized 2.5D Belly Shadow & Moonlit Back Rim -->
+                          <path d="M162 248 C184 242 232 242 254 248 L262 262 L154 262 Z" fill="#1F0D06" opacity="0.13"/>
+                          <path class="rim-light" d="M140 198 C154 180 182 178 214 181 C184 183 158 186 140 198 Z" fill="#FFF2D6" opacity="0.18"/>
+                        </g>
+
+                        <!-- SADDLE PAD -->
+                        <g id="horse-saddle-pad">
+                          <path d="M172 183 Q204 191 229 185 C235 208 234 226 228 236 Q199 244 170 233 C167 217 168 197 172 183 Z" fill="#1F0D06" opacity="0.14"/>
+                          <path id="pad-shape" d="M174 179 Q204 187 228 182 C233 204 232 222 227 232 Q199 240 172 230 C169 214 170 194 174 179 Z" fill="#236EC4"/>
+                          <path d="M176 181 Q202 188 226 184 C228 193 228 201 227 207 Q201 200 174 196 C174 190 175 185 176 181 Z" fill="#FFFFFF" opacity="0.1"/>
+                          <path id="pad-trim" d="M179 224 Q200 231 221 225" fill="none" stroke="#F5E2AE" stroke-width="3.6" stroke-linecap="round"/>
+                          <!-- Lv 5 Quilted Star Trim -->
+                          <g id="flair-quilted-trim" class="flair-item hidden">
+                            <path d="M175 184 Q201 191 226 186" fill="none" stroke="#F5E2AE" stroke-width="2" stroke-dasharray="3 4" stroke-linecap="round"/>
+                            <path d="M185 215 L186.5 218 L190 218.5 L187.5 220.8 L188 224 L185 222.5 L182 224 L182.5 220.8 L180 218.5 L183.5 218 Z" fill="#F8D87C"/>
+                          </g>
+                          <!-- Lv 9 Embroidered Heart Crest -->
+                          <g id="flair-heart-crest" class="flair-item hidden" transform="translate(201, 206)">
+                            <path d="M0 7 C-7 2 -9 -4 -4 -7 C-1 -9 0 -6 0 -5 C0 -6 1 -9 4 -7 C9 -4 7 2 0 7 Z" fill="#FCE6B8"/>
+                            <path d="M0 4.8 C-4.5 1.5 -5.8 -2.4 -2.6 -4.5 C-0.8 -5.6 0 -3.8 0 -3.2 C0 -3.8 0.8 -5.6 2.6 -4.5 C5.8 -2.4 4.5 1.5 0 4.8 Z" fill="#E87D90"/>
+                          </g>
+                        </g>
+
+                        <!-- SCRUFF LAYER (attached to torso) -->
+                        <g id="horse-scruff-layer" opacity="0">
+                          <ellipse cx="188" cy="222" rx="11" ry="6" fill="#6D4B33" opacity="0.45"/>
+                          <ellipse cx="258" cy="228" rx="8" ry="5" fill="#6D4B33" opacity="0.45"/>
+                          <ellipse cx="156" cy="224" rx="7" ry="4" fill="#7D583C" opacity="0.38"/>
+                          <ellipse cx="236" cy="206" rx="6" ry="3.5" fill="#7D583C" opacity="0.36"/>
+                        </g>
+                      </g>
+
+                      <!-- Near Hind Leg (pivot 163, 236) -->
+                      <g id="leg-near-hind">
+                        <path class="coat-fill" d="M150 236 C150 222 177 222 177 236 L176 288 L151 288 Z" fill="#BA6D32"/>
+                        <path d="M151 250 Q155 256 156 266 L156 288 L151 288 Z" fill="#1F0D06" opacity="0.08"/>
+                        <path id="near-hind-sock" class="sock-fill" d="M150 264 Q163 260 176 264 L176 288 L151 288 Z" fill="#FAF3E3"/>
+                        <path class="hoof-near-fill" d="M148 286 L179 286 L182 297 Q163 300 145 297 Z" fill="#432F26"/>
+                        <path d="M150 287.5 L177 287.5" stroke="#FFF2DC" stroke-width="1.2" stroke-linecap="round" opacity="0.16"/>
+                      </g>
+
+                      <!-- Near Front Leg (pivot 254, 236) -->
+                      <g id="leg-near-front">
+                        <path class="coat-fill" d="M240 236 C240 222 268 222 268 236 L267 288 L242 288 Z" fill="#BA6D32"/>
+                        <path d="M242 250 Q246 256 247 266 L247 288 L242 288 Z" fill="#1F0D06" opacity="0.08"/>
+                        <path id="near-front-sock" class="sock-fill" d="M241 264 Q254 260 268 264 L267 288 L242 288 Z" fill="#FAF3E3"/>
+                        <path class="hoof-near-fill" d="M239 286 L270 286 L273 297 Q254 300 236 297 Z" fill="#432F26"/>
+                        <path d="M241 287.5 L268 287.5" stroke="#FFF2DC" stroke-width="1.2" stroke-linecap="round" opacity="0.16"/>
+                      </g>
+                    </g>
+
+                    <!-- HEAD, NECK, MANE & HEAD FLAIR (Walk/Graze wrapper around CSS reaction group) -->
+                    <g id="horse-head-walk-wrap">
+                      <g id="horse-head-group" class="horse-head-pivot">
+                        <!-- Cozy Cuddle Glow (long-press reaction) -->
+                        <ellipse id="cuddle-aura" cx="272" cy="146" rx="52" ry="44" fill="url(#halo-glow-grad)" opacity="0" pointer-events="none"/>
+
+                        <!-- Far Ear -->
+                        <path id="far-ear" class="coat-shadow-fill" d="M268 104 Q276 76 289 85 Q295 98 288 113 Z" fill="#8F4E1E"/>
+
+                        <!-- Back Mane (3 billowing waves) -->
+                        <path id="horse-mane-back" class="mane-fill" d="M248 105 C231 106 221 124 226 139 C215 148 214 167 223 177 C216 188 223 200 237 199 C254 198 263 182 263 160 C263 139 258 114 248 105 Z" fill="#F5E2AE"/>
+                        <path d="M246 116 C233 128 228 158 236 182 C243 190 255 186 259 170 L256 122 Z" fill="#4E2B14" opacity="0.06"/>
+                        <path class="mane-shade-stroke" d="M238 124 Q232 140 238 152 Q230 167 236 180" fill="none" stroke="#DFC484" stroke-width="3.2" stroke-linecap="round"/>
+
+                        <!-- Lv 4 Golden Mane Ribbon Weave -->
+                        <g id="flair-mane-ribbon" class="flair-item hidden">
+                          <path d="M246 116 C234 128 242 138 232 150 C224 160 236 172 228 184" fill="none" stroke="#EA7E8D" stroke-width="3.2" stroke-linecap="round"/>
+                          <circle cx="242" cy="126" r="2.2" fill="#FCE08B"/>
+                          <circle cx="235" cy="154" r="2.2" fill="#FCE08B"/>
+                          <circle cx="230" cy="182" r="2.2" fill="#FCE08B"/>
+                        </g>
+
+                        <!-- Articulated Lower Neck Sleeve (rotates cleanly with head around 260, 190) -->
+                        <path id="horse-neck-base" class="coat-fill" d="M234 192 C234 168 238 138 244 126 L288 136 C292 158 292 180 286 198 C280 210 264 213 248 209 C237 206 234 200 234 192 Z" fill="#BA6D32"/>
+
+                        <!-- Neck + Head Silhouette -->
+                        <path class="coat-fill" d="M238 118 C240 94 276 90 298 112 C313 127 324 146 321 163 C318 180 295 189 270 183 C251 178 237 151 238 118 Z" fill="#BA6D32"/>
+
+                        <!-- Clipped Stylized Neck/Head Cel Shading & Rim -->
+                        <g clip-path="url(#head-clip)">
+                          <path d="M236 112 C250 118 256 144 252 178 L234 180 Z" fill="#1F0D06" opacity="0.1"/>
+                          <path d="M268 172 C288 180 310 176 322 162 L322 192 L262 190 Z" fill="#1F0D06" opacity="0.09"/>
+                          <path class="rim-light" d="M254 96 C276 94 298 106 314 134 C300 114 276 102 254 96 Z" fill="#FFF2D6" opacity="0.16"/>
+                        </g>
+
+                        <!-- Face Markings -->
+                        <path id="face-marking-blaze" class="marking-fill" d="M284 104 C297 112 311 129 315 141 L304 146 C297 132 287 117 277 108 Z" fill="#FAF3E3"/>
+                        <path id="face-marking-star" class="marking-fill hidden" d="M286 112 L288.5 117.5 L294 118 L290 122 L291 127.5 L286 124.8 L281 127.5 L282 122 L278 118 L283.5 117.5 Z" fill="#FAF3E3"/>
+                        <ellipse id="face-marking-snip" class="marking-fill hidden" cx="308" cy="147" rx="4.5" ry="6" transform="rotate(-14 308 147)" fill="#FAF3E3"/>
+
+                        <!-- Muzzle -->
+                        <g id="horse-muzzle">
+                          <ellipse cx="303" cy="162" rx="24" ry="19" transform="rotate(-12 303 162)" fill="#F3CFA8"/>
+                          <path d="M284 170 Q303 184 323 166 Q306 177 284 170 Z" fill="#7D4A2A" opacity="0.15"/>
+                          <ellipse cx="311" cy="154" rx="2.7" ry="4.2" transform="rotate(-14 311 154)" fill="#6E4229"/>
+                          <!-- Mouth States -->
+                          <path id="mouth-normal" d="M291 166 Q300 174 309 166" fill="none" stroke="#6E4229" stroke-width="3.2" stroke-linecap="round"/>
+                          <ellipse id="mouth-chew" class="hidden" cx="300" cy="168" rx="5.5" ry="4.2" fill="#9E4E4E"/>
+                          <path id="mouth-sleep" class="hidden" d="M294 167 Q300 171 306 167" fill="none" stroke="#6E4229" stroke-width="2.6" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Rosy Cheek Blush -->
+                        <ellipse id="horse-blush" cx="267" cy="153" rx="9" ry="5.5" fill="#E1846E"/>
+
+                        <!-- Eye States -->
+                        <g id="horse-eye-group">
+                          <g id="eye-open" class="eye-blink">
+                            <ellipse cx="278" cy="134" rx="8.4" ry="10.6" fill="#3B261C"/>
+                            <circle cx="281" cy="130.5" r="3.2" fill="#FFFFFF"/>
+                            <circle cx="274.5" cy="138.5" r="1.6" fill="#FFFFFF"/>
+                          </g>
+                          <path id="eye-happy" class="hidden" d="M270 136 Q278 126 286 136" fill="none" stroke="#3B261C" stroke-width="3.4" stroke-linecap="round"/>
+                          <path id="eye-sleep" class="hidden" d="M270 135 Q278 142 286 135" fill="none" stroke="#3B261C" stroke-width="3.1" stroke-linecap="round"/>
+                        </g>
+
+                        <!-- Near Ear (with independent twitch animation) -->
+                        <g id="near-ear" class="ear-twitch">
+                          <path class="coat-fill" d="M252 104 Q252 72 268 81 Q276 92 271 109 Z" fill="#BA6D32"/>
+                          <path d="M256 101 Q257 82 266 86 Q270 94 267 104 Z" fill="#F0B99E"/>
+                        </g>
+
+                        <!-- Forelock -->
+                        <path class="mane-fill" d="M253 103 C265 89 292 92 296 113 C292 122 284 119 278 113 C269 106 259 109 253 103 Z" fill="#F5E2AE"/>
+                        <path class="rim-light" d="M258 98 C270 92 288 95 294 106" fill="none" stroke="#FFF9E6" stroke-width="1.6" stroke-linecap="round" opacity="0.28"/>
+
+                        <!-- Lv 3 Daisy Behind Ear -->
+                        <g id="flair-daisy" class="flair-item hidden" transform="translate(248, 102)">
+                          <circle cx="0" cy="-6" r="3.6" fill="#FFFFFF"/>
+                          <circle cx="5.5" cy="-2" r="3.6" fill="#FFFFFF"/>
+                          <circle cx="3.5" cy="4.5" r="3.6" fill="#FFFFFF"/>
+                          <circle cx="-3.5" cy="4.5" r="3.6" fill="#FFFFFF"/>
+                          <circle cx="-5.5" cy="-2" r="3.6" fill="#FFFFFF"/>
+                          <circle cx="0" cy="0" r="3.2" fill="#F6C85F"/>
+                        </g>
+
+                        <!-- Lv 6 Wildflower Crown -->
+                        <g id="flair-flower-crown" class="flair-item hidden">
+                          <path d="M252 102 Q272 91 294 106" fill="none" stroke="#629D64" stroke-width="3.2" stroke-linecap="round"/>
+                          <circle cx="258" cy="99" r="4.2" fill="#F7B2C4"/>
+                          <circle cx="258" cy="99" r="1.6" fill="#FFF3B8"/>
+                          <circle cx="272" cy="95" r="4.6" fill="#FAF3E3"/>
+                          <circle cx="272" cy="95" r="1.8" fill="#F6C85F"/>
+                          <circle cx="286" cy="100" r="4.2" fill="#B7D9F7"/>
+                          <circle cx="286" cy="100" r="1.6" fill="#FFF3B8"/>
+                        </g>
+
+                        <!-- Lv 7 Coat & Mane Sparkles -->
+                        <g id="flair-sparkles" class="flair-item hidden">
+                          <path d="M220 132 L222 137 L227 139 L222 141 L220 146 L218 141 L213 139 L218 137 Z" fill="#FFE69A" class="star-twinkle"/>
+                          <path d="M244 166 L245.5 170 L249.5 171.5 L245.5 173 L244 177 L242.5 173 L238.5 171.5 L242.5 170 Z" fill="#FFE69A" class="star-twinkle d2"/>
+                          <path d="M254 174 L255.5 178 L259.5 179.5 L255.5 181 L254 185 L252.5 181 L248.5 179.5 L252.5 178 Z" fill="#FFE69A" class="star-twinkle d1"/>
+                        </g>
+
+                        <!-- Lv 9 Rose-Gold Heart Halo -->
+                        <g id="flair-heart-halo" class="flair-item hidden" transform="translate(274, 70)">
+                          <circle cx="0" cy="0" r="18" fill="url(#halo-glow-grad)"/>
+                          <path d="M0 7 C-7 2 -9 -4 -4 -7 C-1 -9 0 -6 0 -5 C0 -6 1 -9 4 -7 C9 -4 7 2 0 7 Z" fill="#F69CAE" class="halo-float"/>
+                        </g>
+
+                        <!-- Lv 10 Starlight Crown -->
+                        <g id="flair-starlight-crown" class="flair-item hidden" transform="translate(274, 88)">
+                          <path d="M-14 6 L-10 -4 L-4 2 L0 -8 L4 2 L10 -4 L14 6 Z" fill="#FFE084"/>
+                          <circle cx="-10" cy="-5" r="2.1" fill="#FFF8DC"/>
+                          <circle cx="0" cy="-9.5" r="2.7" fill="#FFF8DC"/>
+                          <circle cx="10" cy="-5" r="2.1" fill="#FFF8DC"/>
+                        </g>
+                      </g>
+                    </g>
+
+                    <!-- HOOF PICK INTERACTIVE TARGETS -->
+                    <g id="hoof-targets-layer" class="hidden">
+                      <g class="hoof-target" data-hoof="0" transform="translate(163, 291)">
+                        <circle class="hoof-ring" r="14" fill="#FFE28A" fill-opacity="0.32" stroke="#FFE28A" stroke-width="2"/>
+                        <circle class="hoof-dot" r="5" fill="#FFE28A"/>
+                      </g>
+                      <g class="hoof-target" data-hoof="1" transform="translate(188, 281)">
+                        <circle class="hoof-ring" r="13" fill="#FFE28A" fill-opacity="0.32" stroke="#FFE28A" stroke-width="2"/>
+                        <circle class="hoof-dot" r="4.5" fill="#FFE28A"/>
+                      </g>
+                      <g class="hoof-target" data-hoof="2" transform="translate(254, 291)">
+                        <circle class="hoof-ring" r="14" fill="#FFE28A" fill-opacity="0.32" stroke="#FFE28A" stroke-width="2"/>
+                        <circle class="hoof-dot" r="5" fill="#FFE28A"/>
+                      </g>
+                      <g class="hoof-target" data-hoof="3" transform="translate(273, 281)">
+                        <circle class="hoof-ring" r="13" fill="#FFE28A" fill-opacity="0.32" stroke="#FFE28A" stroke-width="2"/>
+                        <circle class="hoof-dot" r="4.5" fill="#FFE28A"/>
+                      </g>
+                    </g>
+                  </g>
+                </g>
+              </g>
+            </g>
+
+            <!-- 6. AMBIENT CREATURES -->
+            <g id="ambient-creatures">
+              <!-- Butterflies (Lv 4 Pasture Flair) -->
+              <g id="pasture-butterflies" class="flair-item hidden">
+                <g class="butterfly-flight-1" transform="translate(110, 152)">
+                  <ellipse cx="-3" cy="-2" rx="4" ry="2.8" transform="rotate(-25 -3 -2)" fill="#F7B7D2"/>
+                  <ellipse cx="3" cy="-2" rx="4" ry="2.8" transform="rotate(25 3 -2)" fill="#F7B7D2"/>
+                  <ellipse cx="0" cy="0" rx="1.1" ry="3.2" fill="#5E4050"/>
+                </g>
+                <g class="butterfly-flight-2" transform="translate(340, 168)">
+                  <ellipse cx="-3" cy="-2" rx="3.8" ry="2.6" transform="rotate(-25 -3 -2)" fill="#FCE08B"/>
+                  <ellipse cx="3" cy="-2" rx="3.8" ry="2.6" transform="rotate(25 3 -2)" fill="#FCE08B"/>
+                  <ellipse cx="0" cy="0" rx="1" ry="3" fill="#5E4050"/>
+                </g>
+              </g>
+
+              <!-- Twilight Fireflies (Lv 6 Pasture Flair) -->
+              <g id="pasture-fireflies" class="flair-item hidden">
+                <circle cx="88" cy="212" r="2.6" fill="#FFE98A" class="firefly f1"/>
+                <circle cx="144" cy="264" r="2.3" fill="#FFE98A" class="firefly f2"/>
+                <circle cx="328" cy="242" r="2.8" fill="#FFE98A" class="firefly f3"/>
+                <circle cx="372" cy="198" r="2.2" fill="#FFE98A" class="firefly f4"/>
+                <circle cx="52" cy="248" r="2.4" fill="#FFE98A" class="firefly f2"/>
+              </g>
+            </g>
+
+            <!-- 7. FOREGROUND 2.5D PARALLAX PLANE (In Front of Horse) -->
+            <g id="foreground-depth-layer" pointer-events="none">
+              <g id="fg-grass-scroll">
+                <path class="fg-grass-fill" d="M-240 356 Q-120 338 0 350 Q120 362 240 344 Q380 330 660 354 L660 440 L-240 440 Z" fill="#183A27" opacity="0.88"/>
+                <g class="fg-tuft-fill" fill="#1C422D">
+                  <path d="M-68 354 Q-73 336 -79 332 Q-69 338 -64 353 Q-60 334 -54 330 Q-58 340 -58 354 Z"/>
+                  <path d="M24 352 Q18 330 12 325 Q23 333 28 350 Q33 328 40 324 Q35 337 35 352 Z"/>
+                  <path d="M116 356 Q112 338 106 334 Q115 340 120 355 Q124 336 130 332 Q126 342 126 356 Z"/>
+                  <path d="M208 356 Q204 340 198 337 Q207 342 212 355 Q216 338 221 335 Q218 344 218 356 Z"/>
+                  <path d="M300 353 Q295 334 289 329 Q299 337 304 352 Q308 333 314 328 Q310 339 310 353 Z"/>
+                  <path d="M392 350 Q386 328 380 323 Q391 332 396 348 Q401 327 408 323 Q403 336 403 350 Z"/>
+                  <path d="M484 354 Q479 336 473 332 Q483 338 488 353 Q492 334 498 330 Q494 340 494 354 Z"/>
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- 8. MINI-GAME INTERACTIVE OBJECTS -->
+          <g id="minigame-layer"></g>
+        </svg>
+
+        <!-- DOM OVERLAYS ON PASTURE -->
+        <div id="particle-layer" class="particle-layer" aria-hidden="true"></div>
+
+        <div id="horse-bubble" class="horse-bubble hidden" aria-live="polite">
+          <span id="horse-bubble-text"></span>
+        </div>
+
+        <div id="groom-hud" class="groom-hud hidden">
+          <span id="groom-hud-label">Rub to brush coat</span>
+          <div class="groom-meter-track">
+            <div id="groom-meter-fill" class="groom-meter-fill"></div>
+          </div>
+          <span id="groom-hud-pct">0%</span>
+        </div>
+
+        <div id="minigame-hud" class="minigame-hud hidden">
+          <div class="minigame-stat">
+            <span id="minigame-title">Apple Catch</span>
+            <strong id="minigame-score">0</strong>
+          </div>
+          <div class="minigame-timer-track">
+            <div id="minigame-timer-fill" class="minigame-timer-fill"></div>
+          </div>
+          <button id="btn-quit-minigame" class="mini-quit-btn" type="button">Done</button>
+        </div>
+
+        <div id="toast-banner" class="toast-banner hidden" role="status" aria-live="polite"></div>
+      </main>
+
+      <!-- COZY STATUS RIBBON -->
+      <section class="status-ribbon" aria-label="Horse bond and needs">
+        <div class="bond-row">
+          <div class="bond-meta">
+            <span id="bond-title-text" class="bond-title">Shy New Friend</span>
+            <span id="bond-next-text" class="bond-next">Next at Lv 2: Wildflowers &amp; Nuzzle</span>
+          </div>
+          <span id="bond-xp-text" class="bond-xp">0 / 50 XP</span>
+        </div>
+        <div class="bond-bar-track">
+          <div id="bond-bar-fill" class="bond-bar-fill" style="width: 0%;"></div>
+        </div>
+
+        <div class="needs-grid">
+          <div class="need-item">
+            <div class="need-head">
+              <span>Tummy</span>
+              <span id="stat-hunger-val" class="need-val">82%</span>
+            </div>
+            <div class="need-track">
+              <div id="stat-hunger-bar" class="need-fill hunger" style="width: 82%;"></div>
+            </div>
+          </div>
+          <div class="need-item">
+            <div class="need-head">
+              <span>Coat</span>
+              <span id="stat-clean-val" class="need-val">85%</span>
+            </div>
+            <div class="need-track">
+              <div id="stat-clean-bar" class="need-fill clean" style="width: 85%;"></div>
+            </div>
+          </div>
+          <div class="need-item">
+            <div class="need-head">
+              <span>Joy</span>
+              <span id="stat-joy-val" class="need-val">80%</span>
+            </div>
+            <div class="need-track">
+              <div id="stat-joy-bar" class="need-fill joy" style="width: 80%;"></div>
+            </div>
+          </div>
+          <div class="need-item">
+            <div class="need-head">
+              <span>Energy</span>
+              <span id="stat-energy-val" class="need-val">88%</span>
+            </div>
+            <div class="need-track">
+              <div id="stat-energy-bar" class="need-fill energy" style="width: 88%;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BOTTOM ACTION DOCK -->
+      <footer class="action-dock" role="navigation" aria-label="Care Actions">
+        <!-- Main 4 Buttons -->
+        <div id="dock-main" class="dock-grid">
+          <button id="act-feed" class="dock-btn" type="button">
+            <span class="dock-ico" aria-hidden="true">🍎</span>
+            <span class="dock-lbl">Feed</span>
+          </button>
+          <button id="act-brush" class="dock-btn" type="button">
+            <span class="dock-ico" aria-hidden="true">✨</span>
+            <span class="dock-lbl">Brush</span>
+          </button>
+          <button id="act-play" class="dock-btn" type="button">
+            <span class="dock-ico" aria-hidden="true">🦋</span>
+            <span class="dock-lbl">Play</span>
+          </button>
+          <button id="act-nap" class="dock-btn" type="button">
+            <span id="act-nap-ico" class="dock-ico" aria-hidden="true">🌙</span>
+            <span id="act-nap-lbl" class="dock-lbl">Nap</span>
+          </button>
+        </div>
+
+        <!-- Feed Treat Tray -->
+        <div id="tray-feed" class="sub-tray hidden">
+          <div class="tray-header">
+            <span class="tray-title">Tap or drag a treat to muzzle</span>
+            <button class="tray-close" type="button" data-close-tray aria-label="Close Treats">Done</button>
+          </div>
+          <div class="treat-grid">
+            <button class="treat-btn" type="button" data-treat="hay">
+              <span class="treat-emoji">🌾</span>
+              <span class="treat-name">Sweet Hay</span>
+              <span class="treat-hint">+28 Tummy</span>
+            </button>
+            <button class="treat-btn" type="button" data-treat="carrot">
+              <span class="treat-emoji">🥕</span>
+              <span class="treat-name">Carrot</span>
+              <span class="treat-hint">+20 Tummy</span>
+            </button>
+            <button class="treat-btn" type="button" data-treat="apple">
+              <span class="treat-emoji">🍎</span>
+              <span class="treat-name">Apple</span>
+              <span class="treat-hint">+14 Joy</span>
+            </button>
+            <button class="treat-btn" type="button" data-treat="peppermint">
+              <span class="treat-emoji">🍬</span>
+              <span class="treat-name">Peppermint</span>
+              <span class="treat-hint" id="peppermint-hint">+22 Joy</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Grooming Tray -->
+        <div id="tray-groom" class="sub-tray hidden">
+          <div class="tray-header">
+            <span class="tray-title" id="groom-tray-hint">Slide finger across coat to brush!</span>
+            <button class="tray-close" type="button" data-close-tray>Done</button>
+          </div>
+          <div class="groom-tools">
+            <button id="tool-curry" class="tool-pill active" type="button">
+              <span>🪮</span> Curry Brush
+            </button>
+            <button id="tool-hoof" class="tool-pill" type="button">
+              <span>🐴</span> Hoof Pick
+            </button>
+          </div>
+        </div>
+
+        <!-- Play & Tricks Tray -->
+        <div id="tray-play" class="sub-tray hidden">
+          <div class="tray-header">
+            <span class="tray-title">Games &amp; Bond Tricks</span>
+            <button class="tray-close" type="button" data-close-tray>Done</button>
+          </div>
+          <div class="play-grid">
+            <button class="play-btn primary" type="button" id="play-apple-catch">
+              <span class="play-ico">🍎</span>
+              <span>Apple Catch</span>
+            </button>
+            <button class="play-btn primary" type="button" id="play-meadow-trot">
+              <span class="play-ico">🌸</span>
+              <span>Meadow Trot</span>
+            </button>
+            <button class="play-btn trick-btn" type="button" data-trick="nuzzle" id="trick-nuzzle">
+              <span class="play-ico">💕</span>
+              <span>Nuzzle <small class="trick-lock" id="lock-nuzzle">Lv 2</small></span>
+            </button>
+            <button class="play-btn trick-btn" type="button" data-trick="prance" id="trick-prance">
+              <span class="play-ico">✨</span>
+              <span>Prance <small class="trick-lock" id="lock-prance">Lv 5</small></span>
+            </button>
+            <button class="play-btn trick-btn" type="button" data-trick="bow" id="trick-bow">
+              <span class="play-ico">🎀</span>
+              <span>Gentle Bow <small class="trick-lock" id="lock-bow">Lv 7</small></span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- FLOATING DRAG GHOST -->
+      <div id="drag-ghost" class="drag-ghost hidden" aria-hidden="true">🥕</div>
+
+      <!-- MODAL BACKDROP -->
+      <div id="modal-backdrop" class="modal-backdrop hidden"></div>
+
+      <!-- FIRST-TIME WELCOME MODAL -->
+      <section id="modal-welcome" class="modal-card hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="welcome-badge">A Cozy Companion</div>
+        <h1 id="welcome-title" class="modal-heading">Meet Your Meadow Pony</h1>
+        <p class="modal-copy">
+          Your sweet chestnut &amp; flaxen horse is waiting in the twilight pasture. Feed treats, brush her coat, play games, and unlock adorable flair as your bond grows!
+        </p>
+
+        <label class="field-label" for="welcome-name-input">Name your horse</label>
+        <input id="welcome-name-input" class="text-input" type="text" maxlength="20" value="Clover" placeholder="e.g. Clover" />
+
+        <div class="chip-row" aria-label="Name suggestions">
+          <button class="name-chip" type="button" data-name-pick="Clover">Clover</button>
+          <button class="name-chip" type="button" data-name-pick="Maple">Maple</button>
+          <button class="name-chip" type="button" data-name-pick="Honey">Honey</button>
+          <button class="name-chip" type="button" data-name-pick="Buttercup">Buttercup</button>
+          <button class="name-chip" type="button" data-name-pick="Willow">Willow</button>
+        </div>
+
+        <button id="btn-welcome-start" class="btn-primary full-width" type="button">Meet My Horse</button>
+        <div class="welcome-links">
+          <button id="btn-welcome-customize" class="link-btn" type="button">Customize coat &amp; markings</button>
+          <span class="link-sep">·</span>
+          <button id="btn-welcome-restore" class="link-btn" type="button">Restore a backup</button>
+        </div>
+      </section>
+
+      <!-- FLAIR & CUSTOMIZE SHEET -->
+      <section id="sheet-customize" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="customize-title">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2 id="customize-title" class="sheet-title">Flair &amp; Customize</h2>
+          <button class="sheet-close" type="button" data-close-sheet aria-label="Close Customize">Done</button>
+        </div>
+
+        <div class="tab-bar" role="tablist">
+          <button class="tab-btn active" type="button" data-tab="flair" role="tab" aria-selected="true">Bond Flair</button>
+          <button class="tab-btn" type="button" data-tab="pasture" role="tab" aria-selected="false">Pasture</button>
+          <button class="tab-btn" type="button" data-tab="look" role="tab" aria-selected="false">Coat &amp; Look</button>
+        </div>
+
+        <div class="sheet-body">
+          <!-- TAB 1: BOND FLAIR -->
+          <div id="tab-panel-flair" class="tab-panel">
+            <p class="panel-note">As you bond together, new horse flair unlocks automatically. Toggle your favorites anytime!</p>
+            <div id="horse-flair-list" class="toggle-list"></div>
+          </div>
+
+          <!-- TAB 2: PASTURE -->
+          <div id="tab-panel-pasture" class="tab-panel hidden">
+            <label class="field-label">Pasture Sky</label>
+            <div class="pill-choice-grid" id="sky-mode-grid">
+              <button class="choice-pill active" type="button" data-sky-pick="twilight">Twilight Dusk</button>
+              <button class="choice-pill" type="button" data-sky-pick="auto">Auto (Clock)</button>
+              <button class="choice-pill" type="button" data-sky-pick="morning">Morning Glow</button>
+              <button class="choice-pill" type="button" data-sky-pick="sunny">Sunny Meadow</button>
+              <button class="choice-pill" type="button" data-sky-pick="night">Starry Night</button>
+            </div>
+            <label class="field-label mt-14">Unlocked Pasture Upgrades</label>
+            <div id="pasture-flair-list" class="toggle-list"></div>
+          </div>
+
+          <!-- TAB 3: COAT & LOOK -->
+          <div id="tab-panel-look" class="tab-panel hidden">
+            <label class="field-label" for="custom-name-input">Horse Name</label>
+            <div class="inline-rename">
+              <input id="custom-name-input" class="text-input" type="text" maxlength="20" placeholder="Horse name" />
+              <button id="btn-save-name" class="btn-secondary" type="button">Save</button>
+            </div>
+
+            <label class="field-label mt-12">Coat Color</label>
+            <div id="coat-swatch-grid" class="swatch-grid"></div>
+
+            <label class="field-label mt-12">Mane &amp; Tail</label>
+            <div id="mane-swatch-grid" class="swatch-grid"></div>
+
+            <label class="field-label mt-12">Face Marking</label>
+            <div id="face-marking-grid" class="pill-choice-grid">
+              <button class="choice-pill" type="button" data-blaze="blaze">Blaze</button>
+              <button class="choice-pill" type="button" data-blaze="star">Star</button>
+              <button class="choice-pill" type="button" data-blaze="snip">Snip</button>
+              <button class="choice-pill" type="button" data-blaze="none">None</button>
+            </div>
+
+            <label class="field-label mt-12">Leg Socks</label>
+            <div id="socks-grid" class="pill-choice-grid">
+              <button class="choice-pill" type="button" data-socks="two">Two Socks</button>
+              <button class="choice-pill" type="button" data-socks="four">Four Socks</button>
+              <button class="choice-pill" type="button" data-socks="none">None</button>
+            </div>
+
+            <label class="field-label mt-12">Saddle Pad Color</label>
+            <div id="pad-swatch-grid" class="swatch-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BACKUP & RESTORE VAULT SHEET -->
+      <section id="sheet-backup" class="bottom-sheet hidden" role="dialog" aria-modal="true" aria-labelledby="backup-title">
+        <div class="sheet-handle"></div>
+        <div class="sheet-header">
+          <h2 id="backup-title" class="sheet-title">Save &amp; Backup Vault</h2>
+          <button class="sheet-close" type="button" data-close-sheet aria-label="Close Backup">Done</button>
+        </div>
+
+        <div class="sheet-body">
+          <div class="vault-status-card">
+            <div class="vault-status-top">
+              <span id="vault-storage-badge" class="vault-badge-ok">● Auto-saved on this device</span>
+              <span id="vault-days-text" class="vault-meta">Day 1</span>
+            </div>
+            <p id="vault-backup-info" class="vault-sub">No manual backup exported yet — save one to iPhone Files or Notes for safekeeping!</p>
+          </div>
+
+          <div class="vault-section">
+            <h3 class="vault-heading">Create a Safe Backup</h3>
+            <div class="vault-btn-row">
+              <button id="btn-export-file" class="btn-primary" type="button">Save Backup File (.json)</button>
+              <button id="btn-copy-code" class="btn-secondary" type="button">Copy Restore Code</button>
+            </div>
+            <div id="restore-code-output-wrap" class="code-box-wrap hidden">
+              <label class="field-label" for="restore-code-output">Your Restore Code (keep in Notes or Messages)</label>
+              <textarea id="restore-code-output" class="code-textarea" readonly rows="3"></textarea>
+            </div>
+          </div>
+
+          <div class="vault-section">
+            <h3 class="vault-heading">Restore a Saved Horse</h3>
+            <div class="restore-actions">
+              <label class="btn-secondary file-picker-btn" for="input-restore-file">
+                Choose Backup File (.json)
+              </label>
+              <input id="input-restore-file" type="file" accept=".json,application/json" class="sr-only" />
+            </div>
+            <label class="field-label mt-10" for="input-restore-code">Or paste a Restore Code (PONY1:...)</label>
+            <textarea id="input-restore-code" class="code-textarea" rows="3" placeholder="Paste PONY1:... restore code here"></textarea>
+            <div class="preview-btn-row">
+              <button id="btn-preview-restore" class="btn-secondary" type="button">Preview Backup</button>
+              <span id="restore-error-msg" class="error-text hidden"></span>
+            </div>
+
+            <!-- Safe Preview Before Overwrite -->
+            <div id="restore-preview-card" class="restore-preview-card hidden">
+              <div class="preview-title">Backup Ready to Restore</div>
+              <div id="restore-preview-summary" class="preview-details"></div>
+              <div class="vault-btn-row mt-10">
+                <button id="btn-confirm-restore" class="btn-primary" type="button">Restore This Horse</button>
+                <button id="btn-cancel-restore" class="btn-ghost" type="button">Cancel</button>
+              </div>
+            </div>
+
+            <!-- Undo Last Restore -->
+            <div id="undo-restore-card" class="undo-card hidden">
+              <span class="undo-text">Just restored? You can switch back to your previous save anytime.</span>
+              <button id="btn-undo-restore" class="btn-secondary" type="button">Undo Last Restore</button>
+            </div>
+          </div>
+
+          <div class="iphone-tip-card">
+            <strong>iPhone Home Screen Tip:</strong> In Safari, tap the <strong>Share</strong> icon and choose <strong>Add to Home Screen</strong> for a full-screen icon and extra-safe local storage.
+          </div>
+        </div>
+      </section>
+
+      <!-- CLOSE-UP HOOF PICKING MINI-GAME -->
+      <section id="hoof-closeup-overlay" class="hoof-closeup-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="hoof-closeup-title">
+        <div class="hoof-card">
+          <div class="hoof-card-head">
+            <div>
+              <h2 id="hoof-closeup-title" class="hoof-title">Front Left Hoof</h2>
+              <div id="hoof-closeup-status" class="hoof-status">7 pieces left</div>
+            </div>
+            <button id="btn-hoof-close" class="sheet-close" type="button" aria-label="Close Hoof Cleaning">Done</button>
+          </div>
+
+          <div class="hoof-progress-track">
+            <div id="hoof-progress-fill" class="hoof-progress-fill"></div>
+          </div>
+
+          <div class="hoof-stage-wrap">
+            <svg id="hoof-closeup-svg" viewBox="0 0 320 330" role="img" aria-label="Close-up view of horse hoof to clean">
+              <defs>
+                <clipPath id="hoof-sole-clip">
+                  <path d="M122 104 C130 92 150 94 160 106 C170 94 190 92 198 104 C218 139 233 177 228 215 C223 244 195 264 160 264 C125 264 97 244 92 215 C87 177 102 139 122 104 Z"/>
+                </clipPath>
+              </defs>
+
+              <!-- Cozy Vignette -->
+              <circle cx="160" cy="178" r="142" fill="#3B212E" opacity="0.72"/>
+              <circle cx="160" cy="184" r="118" fill="#462837" opacity="0.48"/>
+
+              <!-- Fetlock / Lower Leg Behind Heel -->
+              <g id="hoof-bg-leg">
+                <path class="hoof-coat-fill" d="M112 0 L208 0 L216 98 L104 98 Z" fill="#BA6D32"/>
+                <path id="hoof-closeup-sock" d="M107 40 Q160 30 213 40 L216 100 L104 100 Z" fill="#FAF3E3"/>
+                <path d="M112 72 Q160 88 208 72 L216 100 L104 100 Z" fill="#1F0D06" opacity="0.09"/>
+              </g>
+
+              <!-- Hoof Anatomy (Underside) -->
+              <g id="hoof-anatomy">
+                <!-- Outer Hoof Wall -->
+                <path d="M102 84 C112 64 146 68 160 86 C174 68 208 64 218 84 C244 128 264 180 258 228 C252 270 212 296 160 296 C108 296 68 270 62 228 C56 180 76 128 102 84 Z" fill="#3B2820"/>
+                <!-- Subtle Wall Bevel -->
+                <path d="M109 92 C117 75 147 78 160 94 C173 78 203 75 211 92 C234 132 252 178 247 223 C242 260 206 284 160 284 C114 284 78 260 73 223 C68 178 86 132 109 92 Z" fill="#4E372D"/>
+                <!-- White Line Ring -->
+                <path d="M116 98 C124 83 149 86 160 100 C171 86 196 83 204 98 C225 135 241 177 236 218 C231 251 200 272 160 272 C120 272 89 251 84 218 C79 177 95 135 116 98 Z" fill="#E2D1B8"/>
+                <!-- Concave Sole -->
+                <path d="M122 104 C130 92 150 94 160 106 C170 94 190 92 198 104 C218 139 233 177 228 215 C223 244 195 264 160 264 C125 264 97 244 92 215 C87 177 102 139 122 104 Z" fill="#A18670"/>
+
+                <!-- Shaded Grooves & Dust Overlay Clipped to Sole -->
+                <g clip-path="url(#hoof-sole-clip)">
+                  <path d="M98 218 Q160 256 222 218 Q210 264 160 266 Q110 264 98 218 Z" fill="#BC9F89" opacity="0.28"/>
+                  <!-- Collateral Grooves (flanking the frog) -->
+                  <path d="M112 96 L124 102 C133 144 146 192 154 222 Q138 215 122 180 C112 152 106 122 112 96 Z" fill="#6F5747" opacity="0.72"/>
+                  <path d="M208 96 L196 102 C187 144 174 192 166 222 Q182 215 198 180 C208 152 214 122 208 96 Z" fill="#6F5747" opacity="0.72"/>
+
+                  <!-- Dynamic Dust Layer (fades as brushed) -->
+                  <g id="hoof-dust-layer" opacity="0.52">
+                    <rect x="75" y="80" width="170" height="195" fill="#5A402E"/>
+                    <ellipse cx="122" cy="186" rx="18" ry="12" fill="#473022" opacity="0.65"/>
+                    <ellipse cx="198" cy="184" rx="18" ry="12" fill="#473022" opacity="0.65"/>
+                    <ellipse cx="160" cy="238" rx="28" ry="13" fill="#473022" opacity="0.55"/>
+                    <circle cx="136" cy="214" r="5" fill="#7C5E46" opacity="0.6"/>
+                    <circle cx="184" cy="214" r="5.5" fill="#7C5E46" opacity="0.6"/>
+                    <circle cx="152" cy="246" r="4" fill="#7C5E46" opacity="0.5"/>
+                  </g>
+                </g>
+
+                <!-- Central V-Shaped Frog -->
+                <path d="M122 98 Q144 86 160 104 Q176 86 198 98 C192 146 177 198 166 218 Q160 225 154 218 C143 198 128 146 122 98 Z" fill="#645045"/>
+                <path d="M132 106 Q160 120 188 106 C181 146 171 186 160 212 C149 186 139 146 132 106 Z" fill="#776154" opacity="0.52"/>
+                <path d="M160 102 Q158 140 160 174" fill="none" stroke="#47362D" stroke-width="4.4" stroke-linecap="round"/>
+                <!-- Invisible Safety Hit Zone for Sensitive Frog -->
+                <path id="hoof-frog-hit" d="M130 104 Q160 116 190 104 C184 148 172 194 160 214 C148 194 136 148 130 104 Z" fill="transparent"/>
+              </g>
+
+              <!-- Dynamic Piece-by-Piece Debris Layer -->
+              <g id="hoof-debris-layer"></g>
+
+              <!-- Flying Clumps & Sparkles Layer -->
+              <g id="hoof-fx-layer" pointer-events="none"></g>
+
+              <!-- Interactive Tool Cursor (Tip at 0,0) -->
+              <g id="hoof-tool-cursor" class="hidden" pointer-events="none">
+                <g id="tool-graphic-hook">
+                  <path d="M18 -46 L46 -112" stroke="#E87D8B" stroke-width="11" stroke-linecap="round"/>
+                  <path d="M22 -55 L42 -102" stroke="#F5E2AE" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+                  <path d="M0 0 Q10 -4 14 -16 L22 -50" fill="none" stroke="#D9E2EC" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M1.5 -1 Q9 -5 13 -16 L20 -46" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.75"/>
+                </g>
+                <g id="tool-graphic-brush" class="hidden">
+                  <rect x="-18" y="-22" width="36" height="14" rx="7" fill="#E87D8B"/>
+                  <rect x="-14" y="-19" width="28" height="4" rx="2" fill="#F5E2AE" opacity="0.6"/>
+                  <rect x="-16" y="-9" width="32" height="14" rx="4" fill="#FAF3E3"/>
+                  <line x1="-10" y1="-8" x2="-10" y2="4" stroke="#DECBB8" stroke-width="1.6" stroke-linecap="round"/>
+                  <line x1="-3" y1="-8" x2="-3" y2="4" stroke="#DECBB8" stroke-width="1.6" stroke-linecap="round"/>
+                  <line x1="4" y1="-8" x2="4" y2="4" stroke="#DECBB8" stroke-width="1.6" stroke-linecap="round"/>
+                  <line x1="11" y1="-8" x2="11" y2="4" stroke="#DECBB8" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+              </g>
+            </svg>
+
+            <div id="hoof-tip-pill" class="hoof-tip-pill">Drag or tap mud, stones &amp; straw to pick them out!</div>
+          </div>
+
+          <div class="hoof-tools-row">
+            <button id="btn-hoof-tool-hook" class="tool-pill active" type="button">
+              <span>🪝</span> Hoof Pick
+            </button>
+            <button id="btn-hoof-tool-brush" class="tool-pill" type="button">
+              <span>🪥</span> Bristle Brush
+            </button>
+          </div>
+
+          <button id="btn-hoof-next" class="btn-primary full-width hidden" type="button">Clean Next Hoof →</button>
+        </div>
+      </section>
+
+    </div>
+  </div>
+  <script src="./app.js"></script>
+</body>
+</html>
